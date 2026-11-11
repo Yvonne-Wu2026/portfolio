@@ -4,7 +4,7 @@ import { presetOrder, presets, type PresetName } from './lighting';
 import { toggleLighting } from './actions';
 import { setState, useStudy } from './store';
 
-const icons: Record<PresetName, React.ReactNode> = {
+export const icons: Record<PresetName, React.ReactNode> = {
 	golden: (
 		<svg viewBox="0 0 24 24" aria-hidden="true">
 			<circle cx="12" cy="13" r="4" />
@@ -16,15 +16,10 @@ const icons: Record<PresetName, React.ReactNode> = {
 			<path d="M19 14.5A7.5 7.5 0 0 1 9.5 5a7.5 7.5 0 1 0 9.5 9.5Z" />
 		</svg>
 	),
-	reading: (
-		<svg viewBox="0 0 24 24" aria-hidden="true">
-			<path d="M12 7c-2-1.6-5-2-8-1.5v12c3-.5 6-.1 8 1.5 2-1.6 5-2 8-1.5v-12c-3-.5-6-.1-8 1.5Zm0 0v12" />
-		</svg>
-	),
 };
 
 /**
- * The lamp's lighting dial: a brass-edged plate with three settings. A radio
+ * The lamp's lighting dial: a brass-edged plate with two settings. A radio
  * group, so arrow keys move between settings and the choice is announced.
  */
 export function LightingControls() {
@@ -51,7 +46,7 @@ export function LightingControls() {
 					id="lighting-controls"
 					role="dialog"
 					aria-label="Lighting"
-					className="lighting-plate"
+					className="lighting-plate keep-light"
 					initial={reducedMotion ? { opacity: 0 } : { opacity: 0, y: 12, rotateX: -12 }}
 					animate={{ opacity: 1, y: 0, rotateX: 0 }}
 					exit={reducedMotion ? { opacity: 0 } : { opacity: 0, y: 8 }}

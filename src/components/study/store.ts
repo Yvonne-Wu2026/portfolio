@@ -23,7 +23,7 @@ const THEME_KEY = 'theme';
 function loadPreset(): PresetName {
 	try {
 		const saved = localStorage.getItem(PRESET_KEY);
-		if (saved === 'golden' || saved === 'evening' || saved === 'reading') return saved;
+		if (saved === 'golden' || saved === 'evening') return saved;
 	} catch {
 		/* Storage blocked: start at golden hour. */
 	}

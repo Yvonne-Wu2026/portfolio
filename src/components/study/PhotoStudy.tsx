@@ -4,6 +4,7 @@ import { studyPhoto, type Box, type Point, type Quad } from '../../data/studyPho
 import { toggleLighting } from './actions';
 import { presets, type PresetName } from './lighting';
 import { LightingControls } from './LightingControls';
+import { LightingMenu } from './LightingMenu';
 import { dismissHint, getState, setHovered, setState, useStudy, type Hint, type Target } from './store';
 import './study.css';
 import './photo.css';
@@ -466,15 +467,7 @@ export default function PhotoStudy() {
 					</ul>
 				</nav>
 				<div className="study-bar__tools">
-					<button
-						type="button"
-						className="study-bar__tool"
-						aria-expanded={controlsOpen}
-						aria-controls="lighting-controls"
-						onClick={() => toggleLighting()}
-					>
-						Lighting
-					</button>
+					<LightingMenu />
 				</div>
 			</header>
 
