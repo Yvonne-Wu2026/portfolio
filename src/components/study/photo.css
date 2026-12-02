@@ -628,12 +628,57 @@
 	line-height: 1.2;
 }
 
+/* The hint reads like a line engraved into the brass: italic Garamond,
+   pressed in (light edge below), set off from the title by an engraved
+   hairline and framed by two small diamonds. The diamonds part slightly
+   when the tag is lit, as if pointing outward toward the books. */
 .photo-tag__hint {
+	display: flex;
+	align-items: center;
+	gap: 8px;
+	margin-top: 3px;
+	padding-top: 5px;
+	background:
+		linear-gradient(90deg, transparent, rgba(74, 50, 26, 0.55) 15%, rgba(74, 50, 26, 0.55) 85%, transparent) top / 100% 1px no-repeat,
+		linear-gradient(90deg, transparent, rgba(255, 240, 200, 0.6) 15%, rgba(255, 240, 200, 0.6) 85%, transparent) 0 1px / 100% 1px no-repeat;
 	font-family: var(--font-body);
-	font-size: 15px;
+	font-size: 15.5px;
+	font-style: italic;
 	font-weight: 500;
+	letter-spacing: 0.02em;
 	line-height: 1.25;
-	color: #3a2818;
+	color: #33220f;
+	text-shadow: 0 1px 0 rgba(255, 240, 200, 0.55);
+}
+
+.photo-tag__hint::before,
+.photo-tag__hint::after {
+	content: '';
+	width: 5px;
+	height: 5px;
+	background: #5a3d1e;
+	box-shadow: 0 1px 0 rgba(255, 240, 200, 0.55);
+	transform: rotate(45deg);
+	transition: transform 300ms ease;
+}
+
+.photo-tag:hover .photo-tag__hint::before,
+.photo-tag:focus-visible .photo-tag__hint::before,
+.photo-tag.is-lit .photo-tag__hint::before {
+	transform: translateX(-3px) rotate(45deg);
+}
+
+.photo-tag:hover .photo-tag__hint::after,
+.photo-tag:focus-visible .photo-tag__hint::after,
+.photo-tag.is-lit .photo-tag__hint::after {
+	transform: translateX(3px) rotate(45deg);
+}
+
+@media (prefers-reduced-motion: reduce) {
+	.photo-tag__hint::before,
+	.photo-tag__hint::after {
+		transition: none;
+	}
 }
 
 [data-leaving] .photo-tag {
