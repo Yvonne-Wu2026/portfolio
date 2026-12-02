@@ -262,7 +262,7 @@ function ShelfTag({ stage, at, onActivate }: { stage: Stage; at: Point; onActiva
 		>
 			<span className="photo-tag__arrow" aria-hidden="true">↑</span>
 			<span className="photo-tag__title">Case Studies</span>
-			<span className="photo-tag__hint">Select book or visit shelf</span>
+			<span className="photo-tag__hint">Click to visit the shelf</span>
 		</a>
 	);
 }
