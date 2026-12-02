@@ -597,6 +597,30 @@
 }
 
 /* The arrow points up at the books, nudging gently. */
+/* Evening: the plate sits in lamplight, so the brass is duller and less
+   yellow, with a softer top highlight and a gentler glow when lit. */
+[data-grade='evening'] .photo-tag {
+	border-color: #5e4c34;
+	background: linear-gradient(#b5a07a, #85704f);
+	box-shadow:
+		0 2px 6px rgba(0, 0, 0, 0.6),
+		inset 0 1px 0 rgba(240, 225, 190, 0.35);
+}
+
+[data-grade='evening'] .photo-tag:hover,
+[data-grade='evening'] .photo-tag:focus-visible,
+[data-grade='evening'] .photo-tag.is-lit {
+	filter: brightness(1.08);
+	box-shadow:
+		0 2px 6px rgba(0, 0, 0, 0.6),
+		0 0 14px rgba(240, 190, 120, 0.35),
+		inset 0 1px 0 rgba(240, 225, 190, 0.35);
+}
+
+[data-grade='evening'] .photo-tag__hint {
+	text-shadow: 0 1px 0 rgba(240, 225, 190, 0.35);
+}
+
 .photo-tag__arrow {
 	position: absolute;
 	top: -22px;
