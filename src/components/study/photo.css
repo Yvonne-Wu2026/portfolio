@@ -184,6 +184,71 @@
 	color: #5c4838;
 }
 
+/* The title page carries a portrait, so it starts higher and sits tighter. */
+.photo-print--front {
+	padding-top: 64px;
+}
+
+/* Oval gilt frame after the ones on the study wall: a moulded gold rim with
+   a beaded edge, a thin dark fillet, a cream mat, then the photograph. */
+.photo-portrait {
+	position: relative;
+	width: 360px;
+	height: 450px;
+	margin-top: 22px;
+	padding: 20px;
+	border-radius: 50%;
+	background: conic-gradient(
+		from 210deg,
+		#c99a45,
+		#8a5f1e,
+		#b8873a,
+		#5e3e12,
+		#c4943f,
+		#7a5219,
+		#a97a30,
+		#c99a45
+	);
+	box-shadow:
+		0 0 0 1px #4a3010,
+		0 5px 12px rgba(60, 35, 10, 0.4),
+		inset 0 2px 3px rgba(240, 205, 130, 0.5),
+		inset 0 -3px 5px rgba(50, 30, 5, 0.6);
+}
+
+/* The beading pressed into the rim. */
+.photo-portrait::after {
+	content: '';
+	position: absolute;
+	inset: 6px;
+	border: 5px dotted rgba(60, 38, 10, 0.6);
+	border-radius: 50%;
+	pointer-events: none;
+}
+
+.photo-portrait img {
+	display: block;
+	box-sizing: border-box;
+	width: 100%;
+	height: 100%;
+	border: 10px solid #efe3c6;
+	border-radius: 50%;
+	box-shadow:
+		0 0 0 2px #4a3010,
+		inset 0 0 6px rgba(60, 35, 10, 0.4);
+	object-fit: cover;
+	object-position: 50% 30%;
+}
+
+.photo-print--front .photo-print__name {
+	margin-top: 18px !important;
+	font-size: 64px;
+}
+
+.photo-print--front .photo-print__fleuron {
+	margin-top: 12px !important;
+}
+
 .photo-print__name {
 	margin-top: 26px !important;
 	font-family: var(--font-display);
@@ -199,13 +264,6 @@
 	color: #9a7640;
 }
 
-.photo-print__role {
-	margin-top: 28px !important;
-	font-family: var(--font-body);
-	font-size: 34px;
-	font-style: italic;
-}
-
 .photo-print__year {
 	margin-top: auto !important;
 	font-family: var(--font-body);
@@ -219,7 +277,7 @@
 	margin-bottom: 44px !important;
 	border-bottom: 2px solid #b08d57;
 	font-family: var(--font-display);
-	font-size: 42px;
+	font-size: 48px;
 	font-weight: 600;
 	letter-spacing: 0.32em;
 	text-transform: uppercase;
@@ -233,7 +291,8 @@
 	padding: 0;
 }
 
-.photo-print--contents a {
+.photo-print--contents a,
+.photo-print__row {
 	position: relative;
 	display: flex;
 	align-items: baseline;
@@ -256,16 +315,72 @@
 	outline: none;
 }
 
+/* The dots' layer: same layout as the printed contents, only the dots
+   shown, blended normally so they glow. Sized for the page's design space,
+   which is drawn at roughly 0.4x on screen. */
+.photo-print--marks {
+	mix-blend-mode: normal;
+	opacity: 1;
+	visibility: hidden;
+	pointer-events: none;
+}
+
+.photo-print__glow {
+	position: absolute;
+	left: calc(100% + 22px);
+	top: 50%;
+	width: 20px;
+	height: 20px;
+	border-radius: 50%;
+	background: #f0c070;
+	box-shadow: 0 0 24px 5px rgba(240, 180, 90, 0.75);
+	visibility: visible;
+	transform: translate(-50%, -50%);
+	animation: contents-pulse 2.4s ease-out infinite;
+	transition: opacity 300ms ease;
+}
+
+/* Staggered so the four dots don't beat in unison. */
+.photo-print--marks li:nth-child(2) .photo-print__glow { animation-delay: 0.3s; }
+.photo-print--marks li:nth-child(3) .photo-print__glow { animation-delay: 0.6s; }
+.photo-print--marks li:nth-child(4) .photo-print__glow { animation-delay: 0.9s; }
+
+/* Like the shelf dots, each one gives way to the highlight when pointed at. */
+.photo-print__row.is-active .photo-print__glow,
+[data-leaving] .photo-print__glow {
+	opacity: 0;
+}
+
+@keyframes contents-pulse {
+	0% {
+		box-shadow:
+			0 0 24px 5px rgba(240, 180, 90, 0.75),
+			0 0 0 0 rgba(217, 162, 76, 0.55);
+	}
+	70%,
+	100% {
+		box-shadow:
+			0 0 24px 5px rgba(240, 180, 90, 0.75),
+			0 0 0 24px rgba(217, 162, 76, 0);
+	}
+}
+
+@media (prefers-reduced-motion: reduce) {
+	.photo-print__glow {
+		animation: none;
+	}
+}
+
 .photo-print__num {
 	font-family: var(--font-body);
-	font-size: 26px;
+	font-size: 30px;
 	color: #8a6f55;
 }
 
 .photo-print__label {
 	position: relative;
 	font-family: var(--font-display);
-	font-size: 50px;
+	font-size: 58px;
 	font-weight: 600;
 	line-height: 1.1;
 }
@@ -296,21 +411,14 @@
 
 .photo-print__dots {
 	flex: 1;
+	margin-left: 26px;
 	border-bottom: 3px dotted rgba(92, 72, 56, 0.55);
 	transform: translateY(-8px);
 }
 
 .photo-print__pg {
 	font-family: var(--font-body);
-	font-size: 26px;
-}
-
-.photo-print__foot {
-	margin-top: auto !important;
-	font-family: var(--font-body);
-	font-size: 22px;
-	font-style: italic;
-	color: #8a6f55;
+	font-size: 30px;
 }
 
 .photo-print--opening {

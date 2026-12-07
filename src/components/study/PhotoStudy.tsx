@@ -98,10 +98,43 @@ function Frontispiece() {
 	return (
 		<div className="photo-print photo-print--front" aria-hidden="true">
 			<p className="photo-print__kicker">The study of</p>
+			{/* An oval gilt frame like the ones on the study wall. */}
+			<div className="photo-portrait">
+				<img src="/images/frontispiece-portrait.webp" alt="" width={480} height={600} draggable={false} />
+			</div>
 			<p className="photo-print__name">Yvonne Wu</p>
 			<p className="photo-print__fleuron">— ❦ —</p>
-			<p className="photo-print__role">UX &amp; UI Designer</p>
 			<p className="photo-print__year">MMXXVI</p>
+		</div>
+	);
+}
+
+/**
+ * Glowing dots beside each chapter, like the ones on the shelf books, so the
+ * names read as things to press. A twin of the contents page with only the
+ * dots visible: the printed page is multiplied into the photo, which would
+ * dull a glow, so the dots sit on their own layer laid exactly over it.
+ */
+function ContentsMarks() {
+	const hovered = useStudy((s) => s.hovered);
+	return (
+		<div className="photo-print photo-print--contents photo-print--marks" aria-hidden="true">
+			<p className="photo-print__heading">Contents</p>
+			<ol>
+				{chapters.map((chapter) => (
+					<li key={chapter.href}>
+						<span className={`photo-print__row${hovered === `chapter:${chapter.href}` ? ' is-active' : ''}`}>
+							<span className="photo-print__num">{chapter.number}</span>
+							<span className="photo-print__label">
+								{chapter.label}
+								<span className="photo-print__glow" />
+							</span>
+							<span className="photo-print__dots" />
+							<span className="photo-print__pg">{chapter.page}</span>
+						</span>
+					</li>
+				))}
+			</ol>
 		</div>
 	);
 }
@@ -142,7 +175,6 @@ function Contents({ onOpen, inert }: { onOpen?: (chapter: Chapter) => void; iner
 					);
 				})}
 			</ol>
-			<p className="photo-print__foot">Select a chapter to turn to it</p>
 		</nav>
 	);
 }
@@ -262,7 +294,7 @@ function ShelfTag({ stage, at, onActivate }: { stage: Stage; at: Point; onActiva
 		>
 			<span className="photo-tag__arrow" aria-hidden="true">↑</span>
 			<span className="photo-tag__title">Case Studies</span>
-			<span className="photo-tag__hint">Click to visit the shelf</span>
+			<span className="photo-tag__hint">Click here to visit the shelf</span>
 		</a>
 	);
 }
@@ -515,7 +547,14 @@ export default function PhotoStudy() {
 											<Frontispiece />
 										</ProjectedPage>
 										<ProjectedPage stage={stage} quad={studyPhoto.pages.right} className={turning ? 'is-turning' : ''}>
-											{turning ? <ChapterOpening chapter={turning} /> : <Contents onOpen={openChapter} />}
+											{turning ? (
+												<ChapterOpening chapter={turning} />
+											) : (
+												<>
+													<Contents onOpen={openChapter} />
+													<ContentsMarks />
+												</>
+											)}
 											{turning && (
 												<div className="photo-leaf" aria-hidden="true">
 													<div className="photo-leaf__front">
