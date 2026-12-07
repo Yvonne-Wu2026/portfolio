@@ -549,13 +549,9 @@ const pawtrainer: CaseStudy = {
 			number: '06',
 			title: 'Outcome',
 			bodyHtml: `
-				<p>PawTrainer has evolved significantly since our earliest concepts. At the time of writing, the project has gone through over 150 iterations and continues evolving. This journey was filled with error messages because I was stepping into unfamiliar territory, but it has been such a valuable learning experience as a designer.</p>
-				<p>Our next steps include:</p>
-				<ul>
-					<li>Expanding usability testing</li>
-					<li>Conducting accessibility evaluations</li>
-					<li>Exploring multimodal AI capabilities: adding speech-based interactions, and supporting image/video uploads for training analysis</li>
-				</ul>
+				<p>The project resulted in a functional mobile prototype that connects simulated smart-collar metrics with a conversational AI training companion.</p>
+				<p>An exploratory usability evaluation with three participants revealed opportunities to improve onboarding, program organization, and training-session feedback. The findings informed our design direction and identified priorities for future evaluation.</p>
+				<p>The project demonstrated the feasibility of connecting contextual data with conversational guidance while highlighting the importance of user control, transparency, and responsible AI design.</p>
 				<p>Building a functional AI prototype with Gemini showed me that designers can create interactive experiences without coding backgrounds, as long as they stay curious, patient, and willing to learn through trial and error.</p>
 			`,
 		},
