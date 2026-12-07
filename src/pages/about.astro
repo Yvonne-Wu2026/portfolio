@@ -2,13 +2,16 @@
 import Layout from '../layouts/Layout.astro';
 import Nav from '../components/Nav.astro';
 import Footer from '../components/Footer.astro';
+import Button from '../components/Button.astro';
 
 /* Copy carried over from the previous homepage's hero and About section. */
-const intro = 'I create human-centered experiences that are functional, intuitive, and engaging.';
+const intro = [
+	'I’m a UX designer and Human Factors graduate student at Bentley University who turns complex systems into intuitive, meaningful experiences.',
+	'With a background in federal civil service, I bring a systems-thinking approach to design, grounded in cognitive psychology, curiosity, and real-world problem-solving.',
+];
 
 const paragraphs = [
-	'Hi, I’m Yvonne! I am currently studying Human Factors at Bentley University and working full time in civil service.',
-	'Outside of work, you’ll find me hanging out with my cats, crocheting or knitting something for a family member, doing pilates, or revising my portfolio. This website was designed in Figma, developed with Claude Code + Figma MCP, managed with GitHub and deployed on Cloudflare. I am always learning and trying new things!',
+	'Hi, I’m Yvonne! Outside of work, you’ll find me hanging out with my cats, crocheting or knitting something for a family member, doing pilates, or revising my portfolio. This website was designed in Figma, developed with Claude Code + Figma MCP, managed with GitHub and deployed on Cloudflare. I am always learning and trying new things!',
 	'I’m constantly exploring the UX design world, whether that be trying a new Figma tool or plugin, vibe coding a new idea, or experimenting with AI tools and platforms.',
 	'At the heart of it all, I’m interested in understanding people: how they think, what they need, and what gets in their way. I believe good UX starts with putting people first and using technology thoughtfully to create experiences that feel intuitive, useful, and genuinely human.',
 ];
@@ -50,9 +53,13 @@ const paragraphs = [
 
 				<!-- Right page: the entry itself. -->
 				<div class="leaf leaf--right">
-					<p class="entry-date small-caps">Boston</p>
-					<h2 id="entry-heading" class="entry-heading">UX &amp; UI Designer</h2>
-					<p class="entry-intro">{intro}</p>
+					<p class="entry-date small-caps">UX &amp; UI Designer</p>
+					<h2 id="entry-heading" class="entry-heading">Designing for the way we think</h2>
+					{intro.map((text) => <p class="entry-intro">{text}</p>)}
+					<div class="entry-actions">
+						<Button href="/work" label="View Work" newTab={false} arrow={false} />
+						<Button href="/Yvonne_Resume.pdf" label="Resume" variant="outline" arrow={false} />
+					</div>
 					<p class="ornament" aria-hidden="true">❦</p>
 					<div class="entry-body">
 						{paragraphs.map((text) => <p>{text}</p>)}
@@ -209,21 +216,32 @@ const paragraphs = [
 	/* The entry ------------------------------------------------------- */
 
 	.entry-date {
+		text-align: center;
 		color: var(--color-burgundy);
 	}
 
 	.entry-heading {
 		margin-top: 6px;
+		text-align: center;
 		font-family: var(--font-display);
 		font-size: var(--fs-h2);
 		font-weight: 600;
 		line-height: 1.05;
 	}
 
+	.entry-actions {
+		display: flex;
+		flex-wrap: wrap;
+		justify-content: center;
+		gap: 12px;
+		margin-top: 24px;
+	}
+
 	.entry-intro {
 		margin-top: 16px;
+		text-align: center;
 		font-family: var(--font-display);
-		font-size: var(--fs-lg);
+		font-size: clamp(19px, 1.6vw, 23px);
 		font-style: italic;
 		line-height: 1.35;
 		color: var(--color-ink-soft);

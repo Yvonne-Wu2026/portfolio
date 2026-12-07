@@ -5,21 +5,27 @@
 interface Props {
 	href?: string;
 	label?: string;
+	/** Open in a new tab. On by default, for links that leave the site. */
+	newTab?: boolean;
+	/** "outline": brass edge on a clear fill, for the second of a pair. */
+	variant?: 'solid' | 'outline';
+	/** Show the trailing arrow. */
+	arrow?: boolean;
 }
 
-const { href, label = 'Explore Prototype' } = Astro.props;
+const { href, label = 'Explore Prototype', newTab = true, variant = 'solid', arrow = true } = Astro.props;
 const Tag = href ? 'a' : 'span';
 ---
 
 <Tag
-	class:list={['button', { 'button--unlinked': !href }]}
+	class:list={['button', { 'button--unlinked': !href, 'button--outline': variant === 'outline' }]}
 	href={href}
-	target={href ? '_blank' : undefined}
-	rel={href ? 'noopener noreferrer' : undefined}
+	target={href && newTab ? '_blank' : undefined}
+	rel={href && newTab ? 'noopener noreferrer' : undefined}
 	aria-disabled={href ? undefined : 'true'}
 >
 	<span>{label}</span>
-	<span class="arrow" aria-hidden="true"></span>
+	{arrow && <span class="arrow" aria-hidden="true"></span>}
 </Tag>
 
 <style>
@@ -47,6 +53,11 @@ const Tag = href ? 'a' : 'span';
 	a.button:focus-visible {
 		box-shadow: 0 0 0 3px rgba(176, 141, 87, 0.3);
 		transform: translateY(-1px);
+	}
+
+	.button--outline {
+		background-color: transparent;
+		color: var(--color-espresso);
 	}
 
 	.button--unlinked {
