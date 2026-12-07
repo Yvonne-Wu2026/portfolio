@@ -1,69 +1,38 @@
 ---
-/* A reading timeline in the left margin of a case study, made as an antique
-   bookmark: an aged card with a double ruled border, a brass eyelet and a
-   silk tassel at the top, and a swallowtail notch at the foot. One stop per
-   numbered section, in Roman numerals, along an inked thread that fills as
-   the reader moves down the page; the current stop is marked in burgundy.
-   Each stop links to its section.
+/* A reading timeline fixed in the left margin of a case study: one stop per
+   numbered section, a brass thread that fills as the reader moves down the
+   page, and the current section marked. Each stop links to its section.
 
    It appears once the reader is past the title page and steps aside when
-   the footer comes up. On mid-width screens it narrows to a strip of
-   lozenges, the section name shown on a slip on hover or focus; on narrow
-   screens there is no room in the margin, so it is left out. */
+   the footer comes up. On mid-width screens only the dots show, with the
+   section name on hover or focus; on narrow screens there is no room in
+   the margin, so it is left out. */
 interface Props {
 	sections: { id: string; number: string; title: string }[];
 }
 
 const { sections } = Astro.props;
-
-const numerals: [number, string][] = [
-	[10, 'X'],
-	[9, 'IX'],
-	[5, 'V'],
-	[4, 'IV'],
-	[1, 'I'],
-];
-const roman = (value: number) => {
-	let rest = value;
-	let text = '';
-	for (const [n, numeral] of numerals) {
-		while (rest >= n) {
-			text += numeral;
-			rest -= n;
-		}
-	}
-	return text;
-};
 ---
 
 {
 	sections.length > 1 && (
 		<nav class="timeline" aria-label="Case study sections" data-timeline>
-			<span class="timeline__tassel" aria-hidden="true" />
-			<div class="timeline__card">
-				<span class="timeline__paper" aria-hidden="true" />
-				<span class="timeline__eyelet" aria-hidden="true" />
-				<p class="timeline__heading" aria-hidden="true">Contents</p>
-				<p class="timeline__fleuron" aria-hidden="true">❦</p>
-				<div class="timeline__list">
-					<div class="timeline__track" aria-hidden="true">
-						<span class="timeline__fill" data-timeline-fill />
-					</div>
-					<ol>
-						{sections.map((section) => (
-							<li>
-								<a href={`#${section.id}`} data-timeline-link={section.id}>
-									<span class="timeline__dot" aria-hidden="true" />
-									<span class="timeline__label">
-										<span class="timeline__num">{roman(Number(section.number))}.</span>
-										{section.title}
-									</span>
-								</a>
-							</li>
-						))}
-					</ol>
-				</div>
+			<div class="timeline__track" aria-hidden="true">
+				<span class="timeline__fill" data-timeline-fill />
 			</div>
+			<ol>
+				{sections.map((section) => (
+					<li>
+						<a href={`#${section.id}`} data-timeline-link={section.id}>
+							<span class="timeline__dot" aria-hidden="true" />
+							<span class="timeline__label">
+								<span class="timeline__num">{section.number}</span>
+								{section.title}
+							</span>
+						</a>
+					</li>
+				))}
+			</ol>
 		</nav>
 	)
 }
@@ -94,7 +63,7 @@ const roman = (value: number) => {
 				if (top <= mark) active = i;
 			});
 
-			/* The thread runs stop to stop: whole stops passed, plus how far
+			/* The thread runs dot to dot: whole stops passed, plus how far
 			   through the current section the reader is. */
 			let progress = 0;
 			if (active >= 0) {
@@ -129,165 +98,47 @@ const roman = (value: number) => {
 </script>
 
 <style>
-	/* Fixed colours rather than theme tokens: the bookmark is an object, an
-	   aged card, so it stays parchment in evening mode too (dimmed a touch). */
 	.timeline {
-		--dot: 9px;
-		--pad: 16px;
-		--card: #ecdcb6;
-		--card-deep: #dcc597;
-		--ink: #3a2818;
-		--ink-soft: #6b5640;
-		--brass: #8a6a3c;
-		--wine: #6f2b2a;
+		--dot: 11px;
+		--gap: 26px;
 		position: fixed;
 		left: clamp(16px, 2.2vw, 36px);
 		top: 50%;
 		z-index: 30;
-		width: 150px;
-		/* The card is clipped to its swallowtail, which would cut a box
-		   shadow, so the shadow is a filter on the whole bookmark. */
-		filter: drop-shadow(0 6px 10px rgba(42, 28, 19, 0.35)) drop-shadow(0 1px 1px rgba(42, 28, 19, 0.3));
+		width: 130px;
 		opacity: 0;
 		visibility: hidden;
-		transform: translate(-8px, -50%) rotate(-1deg);
+		transform: translate(-8px, -50%);
 		transition:
 			opacity 400ms ease,
-			transform 500ms var(--ease-page),
+			transform 400ms var(--ease-page),
 			visibility 0s linear 400ms;
 	}
 
 	.timeline.is-visible {
 		opacity: 1;
 		visibility: visible;
-		transform: translate(0, -50%) rotate(-1deg);
+		transform: translate(0, -50%);
 		transition:
 			opacity 400ms ease,
-			transform 500ms var(--ease-page),
+			transform 400ms var(--ease-page),
 			visibility 0s;
 	}
 
-	:global([data-theme='dark']) .timeline {
-		filter: brightness(0.82) sepia(0.15) drop-shadow(0 6px 12px rgba(0, 0, 0, 0.6));
-	}
-
-	.timeline__card {
-		position: relative;
-		padding: 40px var(--pad) 44px;
-		color: var(--ink);
-	}
-
-	/* Aged card: grain over a warm gradient, foxed at the edges, a double
-	   ruled border inset from the edge, and a swallowtail at the foot. On
-	   its own layer so the clip doesn't cut the hover slips. */
-	.timeline__paper {
-		position: absolute;
-		inset: 0;
-		background:
-			var(--paper-grain),
-			radial-gradient(ellipse at 50% 40%, transparent 55%, rgba(120, 80, 30, 0.22)),
-			linear-gradient(170deg, var(--card), var(--card-deep));
-		clip-path: polygon(0 0, 100% 0, 100% 100%, 50% calc(100% - 20px), 0 100%);
-	}
-
-	.timeline__paper::before,
-	.timeline__paper::after {
-		content: '';
-		position: absolute;
-		pointer-events: none;
-		clip-path: polygon(0 0, 100% 0, 100% 100%, 50% calc(100% - 14px), 0 100%);
-	}
-
-	.timeline__paper::before {
-		inset: 5px 5px 6px;
-		border: 1px solid rgba(138, 106, 60, 0.75);
-	}
-
-	.timeline__paper::after {
-		inset: 8px 8px 11px;
-		border: 1px solid rgba(138, 106, 60, 0.4);
-	}
-
-	/* Brass eyelet at the head, the cord running up through it to a tassel. */
-	.timeline__eyelet {
-		position: absolute;
-		left: 50%;
-		top: 14px;
-		width: 12px;
-		height: 12px;
-		border-radius: 50%;
-		background: radial-gradient(circle, #2a1c13 0 2.5px, #c99a45 3px, #8a5f1e 5px, #5e3e12 6px);
-		transform: translateX(-50%);
-	}
-
-	.timeline__tassel {
-		position: absolute;
-		left: 50%;
-		bottom: calc(100% - 20px);
-		z-index: 1;
-		width: 2px;
-		height: 34px;
-		background: var(--wine);
-		transform: translateX(-50%);
-	}
-
-	.timeline__tassel::after {
-		content: '';
-		position: absolute;
-		left: 50%;
-		bottom: 100%;
-		width: 12px;
-		height: 22px;
-		border-radius: 45% 45% 2px 2px / 30% 30% 2px 2px;
-		background:
-			linear-gradient(to bottom, #8a3a36 0 4px, transparent 4px),
-			repeating-linear-gradient(90deg, #6f2b2a 0 1.5px, #8a3a36 1.5px 3px);
-		transform: translateX(-50%) rotate(180deg);
-	}
-
-	/* Positioned so they paint above the paper layer. */
-	.timeline__heading,
-	.timeline__fleuron {
-		position: relative;
-	}
-
-	.timeline__heading {
-		font-family: var(--font-display);
-		font-size: 15px;
-		font-weight: 600;
-		font-variant: all-small-caps;
-		letter-spacing: 0.24em;
-		text-align: center;
-		color: var(--ink);
-	}
-
-	.timeline__fleuron {
-		margin: 0 0 12px;
-		font-family: var(--font-display);
-		font-size: 14px;
-		line-height: 1;
-		text-align: center;
-		color: var(--brass);
-	}
-
-	.timeline__list {
-		position: relative;
-	}
-
-	/* An inked thread through the stops: dotted ahead, solid behind. */
+	/* The thread, centred on the dots, from the first stop to the last. */
 	.timeline__track {
 		position: absolute;
-		left: calc(var(--dot) / 2 + 1px);
-		top: 14px;
-		bottom: 14px;
-		width: 1.5px;
-		background: repeating-linear-gradient(to bottom, rgba(138, 106, 60, 0.7) 0 2px, transparent 2px 5px);
+		left: calc(var(--dot) / 2 - 1px);
+		top: calc(var(--dot) / 2 + 4px);
+		bottom: calc(var(--dot) / 2 + 4px);
+		width: 2px;
+		background: color-mix(in srgb, var(--color-brass) 30%, transparent);
 	}
 
 	.timeline__fill {
 		position: absolute;
 		inset: 0;
-		background: var(--wine);
+		background: var(--color-brass);
 		transform: scaleY(0);
 		transform-origin: top;
 	}
@@ -296,99 +147,76 @@ const roman = (value: number) => {
 		position: relative;
 		display: flex;
 		flex-direction: column;
-		gap: 16px;
+		gap: var(--gap);
 	}
 
 	.timeline a {
 		display: flex;
 		align-items: flex-start;
-		gap: 11px;
-		padding-block: 3px;
-		color: var(--ink-soft);
+		gap: 12px;
+		padding-block: 4px;
+		color: var(--color-ink-soft);
 		text-decoration: none;
 	}
 
-	/* Each stop is a small lozenge. */
 	.timeline__dot {
 		flex: 0 0 auto;
 		width: var(--dot);
 		height: var(--dot);
-		margin: 5px 0 0 1px;
-		border: 1.5px solid var(--brass);
-		background: var(--card);
-		transform: rotate(45deg);
+		margin-top: 3px;
+		border: 2px solid var(--color-brass);
+		border-radius: 50%;
+		background: var(--color-page);
 		transition:
 			background-color 300ms ease,
-			border-color 300ms ease,
+			box-shadow 300ms ease,
 			transform 300ms var(--ease-page);
 	}
 
 	.timeline__label {
 		font-family: var(--font-body);
-		font-size: 14.5px;
-		line-height: 1.2;
+		font-size: 15px;
+		line-height: 1.25;
 		transition: color 300ms ease;
 	}
 
 	.timeline__num {
 		display: block;
-		font-family: var(--font-display);
 		font-size: 12px;
-		font-weight: 600;
-		letter-spacing: 0.1em;
-		color: var(--brass);
+		font-variant: all-small-caps;
+		letter-spacing: 0.14em;
+		color: var(--color-brass);
 	}
 
 	.timeline a:hover .timeline__label,
 	.timeline a:focus-visible .timeline__label {
-		color: var(--ink);
+		color: var(--color-ink);
 	}
 
 	.timeline a:hover .timeline__dot {
-		transform: rotate(45deg) scale(1.2);
+		transform: scale(1.2);
 	}
 
 	.timeline a.is-passed .timeline__dot {
-		background: var(--brass);
+		background: var(--color-brass);
 	}
 
 	.timeline a.is-current .timeline__dot {
-		border-color: var(--wine);
-		background: var(--wine);
-		transform: rotate(45deg) scale(1.3);
+		background: var(--color-brass);
+		transform: scale(1.35);
+		box-shadow: 0 0 0 4px color-mix(in srgb, var(--color-brass) 25%, transparent);
 	}
 
 	.timeline a.is-current .timeline__label {
-		color: var(--wine);
-		font-style: italic;
+		color: var(--color-burgundy);
 		font-weight: 600;
 	}
 
-	.timeline a.is-current .timeline__num {
-		color: var(--wine);
-	}
-
-	.timeline a:focus-visible {
-		outline: 2px solid var(--wine);
-		outline-offset: 2px;
-	}
-
-	/* Mid-width: a narrow strip of lozenges, the name on a slip beside the
-	   stop on hover or focus. */
+	/* Mid-width: dots only, the name shown as a slip beside the dot on
+	   hover or focus. */
 	@media (max-width: 1359px) {
 		.timeline {
-			--pad: 12px;
 			width: auto;
-		}
-
-		.timeline__heading,
-		.timeline__fleuron {
-			display: none;
-		}
-
-		.timeline__card {
-			padding-top: 38px;
-			padding-bottom: 40px;
 		}
 
 		.timeline a {
@@ -397,12 +225,13 @@ const roman = (value: number) => {
 
 		.timeline__label {
 			position: absolute;
-			left: calc(var(--dot) + 26px);
+			left: calc(var(--dot) + 14px);
 			top: 50%;
 			padding: 6px 10px;
-			border: 1px solid var(--brass);
+			border: 1px solid var(--color-brass);
 			border-radius: 2px;
-			background: linear-gradient(var(--card), var(--card-deep));
+			background: var(--color-page);
+			box-shadow: 0 6px 16px -8px rgba(42, 28, 19, 0.45);
 			white-space: nowrap;
 			opacity: 0;
 			pointer-events: none;
