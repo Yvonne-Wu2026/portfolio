@@ -11,6 +11,7 @@ import ImageRow from '../../components/ImageRow.astro';
 import FlowDiagram from '../../components/FlowDiagram.astro';
 import CompareBlock from '../../components/CompareBlock.astro';
 import CaseStudyNav from '../../components/CaseStudyNav.astro';
+import CaseStudyTimeline from '../../components/CaseStudyTimeline.astro';
 import { caseStudies } from '../../data/caseStudies';
 
 export function getStaticPaths() {
@@ -29,6 +30,18 @@ const next =
 		? caseStudies[(current + 1) % caseStudies.length]
 		: undefined;
 
+/* Anchors for the numbered sections, which the timeline lists. */
+const slugify = (text: string) =>
+	text
+		.toLowerCase()
+		.replace(/[^a-z0-9]+/g, '-')
+		.replace(/^-|-$/g, '');
+const sectionId = (section: { number?: string; title: string }) =>
+	section.number ? `${section.number}-${slugify(section.title)}` : undefined;
+const timeline = study.sections
+	.filter((section) => section.number)
+	.map((section) => ({ id: sectionId(section)!, number: section.number!, title: section.title }));
+
 const quickInfo = [
 	{ label: 'ROLE', value: study.meta.role },
 	{ label: 'TYPE', value: study.meta.type },
@@ -39,6 +52,8 @@ const quickInfo = [
 
 <Layout title={`${study.title} — Yvonne Wu`} description={study.summary}>
 	<Nav />
+
+	<CaseStudyTimeline sections={timeline} />
 
 	<main id="main">
 		<!-- Title page: kicker, title, summary, then the colophon of facts. -->
@@ -80,6 +95,7 @@ const quickInfo = [
 		{
 			study.sections.map((section) => (
 				<NumberedSection
+					id={sectionId(section)}
 					number={section.number}
 					title={section.title}
 					subtitle={section.subtitle}
