@@ -79,69 +79,32 @@ import { chapters, shelfBooks } from '../data/library';
 		box-shadow: 0 0 30px 10px rgba(217, 162, 76, 0.35);
 	}
 
-	/* Bottom centre of the study: a brass plaque, like the tag on the shelf. */
+	/* Bottom centre of the study: a dark pill with a brass edge, like the
+	   study's other overlay controls. */
 	.scroll-cue {
 		position: absolute;
 		left: 50%;
-		bottom: max(18px, env(safe-area-inset-bottom));
+		bottom: max(20px, env(safe-area-inset-bottom));
 		z-index: 30;
-		display: flex;
-		align-items: center;
-		gap: 10px;
-		padding: 8px 22px 9px;
-		border: 1px solid #8a6a3c;
-		border-radius: 2px;
-		background:
-			radial-gradient(ellipse at 50% 0%, rgba(255, 246, 214, 0.5), transparent 65%),
-			linear-gradient(#e8cf94, #c9a663 50%, #a8854c);
-		box-shadow:
-			0 3px 10px rgba(0, 0, 0, 0.55),
-			inset 0 1px 0 rgba(255, 245, 215, 0.6),
-			inset 0 0 0 2px rgba(255, 236, 190, 0.25);
-		color: #2a1c13;
-		/* Set like the chapter names in the book's contents. */
-		font-family: var(--font-display);
-		font-size: 19px;
-		font-weight: 600;
-		line-height: 1.1;
-		text-shadow: 0 1px 0 rgba(255, 240, 200, 0.55);
+		padding: 10px 16px;
+		border: 1px solid rgba(220, 194, 140, 0.6);
+		border-radius: 999px;
+		background: rgba(31, 20, 13, 0.75);
+		color: var(--color-ivory);
+		font-family: var(--font-body);
+		font-size: 16px;
 		white-space: nowrap;
+		backdrop-filter: blur(4px);
 		transform: translateX(-50%);
 		transition:
-			filter 400ms ease,
-			box-shadow 400ms ease;
-	}
-
-	/* A small four-point star at either end, as on the case study plaques. */
-	.scroll-cue::before,
-	.scroll-cue::after {
-		content: '✦';
-		font-size: 9px;
-		font-style: normal;
-		color: #4a3424;
+			background-color 300ms ease,
+			border-color 300ms ease;
 	}
 
 	.scroll-cue:hover,
 	.scroll-cue:focus-visible {
-		filter: brightness(1.12);
-		box-shadow:
-			0 3px 10px rgba(0, 0, 0, 0.55),
-			0 0 18px rgba(255, 200, 120, 0.55),
-			inset 0 1px 0 rgba(255, 245, 215, 0.6),
-			inset 0 0 0 2px rgba(255, 236, 190, 0.25);
-	}
-
-	.scroll-cue:focus-visible {
-		outline: 2px solid #f0c070;
-		outline-offset: 3px;
-	}
-
-	/* Phones: the "Look at the shelf" button takes the bottom right, so the cue moves left. */
-	@media (max-width: 640px) {
-		.scroll-cue {
-			left: 16px;
-			transform: none;
-		}
+		border-color: var(--color-brass-light);
+		background: rgba(31, 20, 13, 0.9);
 	}
 
 	.noscript-nav {

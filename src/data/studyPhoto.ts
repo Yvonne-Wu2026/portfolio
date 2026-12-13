@@ -60,10 +60,7 @@ export const studyPhoto = {
 	shelfTag: [84.38, 61.6] as Point,
 
 	/** What to keep in view when the screen is narrower than the photo. */
-	focus: {
-		desk: [50, 72] as Point,
-		shelf: [86, 52] as Point,
-	},
+	focus: [50, 72] as Point,
 };
 
 export type { Box, Point, Quad };

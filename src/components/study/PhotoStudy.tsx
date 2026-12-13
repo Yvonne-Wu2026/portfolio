@@ -318,7 +318,6 @@ export default function PhotoStudy() {
 	const parallax = useRef<HTMLDivElement>(null);
 	const [size, setSize] = useState({ vw: 0, vh: 0 });
 	const [loaded, setLoaded] = useState(false);
-	const [view, setView] = useState<'desk' | 'shelf'>('desk');
 	const [leaving, setLeaving] = useState<Leaving>(null);
 	const preset = useStudy((s) => s.preset);
 	const controlsOpen = useStudy((s) => s.controlsOpen);
@@ -341,16 +340,15 @@ export default function PhotoStudy() {
 		const w = Math.max(size.vw, size.vh * ASPECT);
 		return { vw: size.vw, vh: size.vh, w, h: w / ASPECT };
 	}, [size]);
-	const overflowing = stage.w - stage.vw > stage.vw * 0.25;
 
 	// Pan so the focus point is centred where the photo is wider than the screen.
 	const offset = useMemo(() => {
-		const [fx, fy] = studyPhoto.focus[view];
+		const [fx, fy] = studyPhoto.focus;
 		return {
 			x: clamp(stage.vw / 2 - (fx / 100) * stage.w, stage.vw - stage.w, 0),
 			y: clamp(stage.vh / 2 - (fy / 100) * stage.h, stage.vh - stage.h, 0),
 		};
-	}, [stage, view]);
+	}, [stage]);
 
 	// Where the camera moves in for each departure.
 	const zoomBox: Box | null =
@@ -411,7 +409,6 @@ export default function PhotoStudy() {
 			if (event.persisted) {
 				setLeaving(null);
 				leavingFor.current = null;
-				setView('desk');
 				setState({ hovered: null, controlsOpen: false });
 			}
 		};
@@ -440,10 +437,7 @@ export default function PhotoStudy() {
 
 	const openChapter = (chapter: Chapter) => {
 		dismissHint('book');
-		if (chapter.href === '/') {
-			setView('desk');
-			return;
-		}
+		if (chapter.href === '/') return;
 		if (chapter.href === '/#case-studies') {
 			showWork();
 			return;
@@ -597,14 +591,6 @@ export default function PhotoStudy() {
 						<p className="photo-titlepage__title">{opening.title}</p>
 						<p className="photo-titlepage__subtitle">{opening.subtitle}</p>
 						<p className="photo-titlepage__fleuron">❦</p>
-					</div>
-				)}
-
-				{overflowing && !leaving && (
-					<div className="study-glance">
-						<button type="button" className="study-glance__btn" onClick={() => setView(view === 'shelf' ? 'desk' : 'shelf')}>
-							{view === 'shelf' ? '← Back to the desk' : 'Look at the shelf →'}
-						</button>
 					</div>
 				)}
 
