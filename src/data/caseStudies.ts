@@ -69,9 +69,10 @@ export interface CaseStudy {
 	slug: string;
 	title: string;
 	summary: string;
+	/** Thumbnail in the homepage's case study index (falls back to the hero). */
 	cover?: string;
 	coverAlt?: string;
-	/** Crop anchor for the home-page thumbnail. */
+	/** Crop anchor for the thumbnail. */
 	coverPosition?: string;
 	hero?: { src?: string; alt?: string; ratio?: string; maxWidth?: string };
 	cta?: { label: string; href?: string };
@@ -87,15 +88,13 @@ const pawtrainer: CaseStudy = {
 	slug: 'pawtrainer',
 	title: 'PawTrainer',
 	summary: 'Turning dog data into personalized training guidance with conversational AI',
-	cover: '/images/pawtrainer-cover.jpg',
-	coverAlt: 'PawTrainer app shown on a phone beside a computer mouse',
 	hero: {
 		src: '/images/pawtrainer-hero.webp',
-		alt: 'Three phones showing PawTrainer: the welcome screen with a merle puppy and a Get '
-			+ 'Started button, the "Tell us about your pup" form for Daisy Mae, and the "Set '
-			+ 'your training schedule" step, standing on a wooden desk under ivy by a window, '
-			+ 'beside old books and a sketchbook with a dog drawing.',
-		ratio: '1671 / 941',
+		alt: 'Four PawTrainer screens: the welcome screen with a merle puppy, "Meet Scout" '
+			+ "introducing the AI training companion, Daisy Mae's training log with her streak "
+			+ 'and past sessions, and the "Quiet Command Basics" session ready to start with '
+			+ 'heart rate, stress level and the session plan.',
+		ratio: '1780 / 925',
 		maxWidth: '1040px',
 	},
 	cta: { label: 'Explore Prototype', href: 'https://dun-paste-37159254.figma.site' },
@@ -574,7 +573,7 @@ const watts: CaseStudy = {
 	slug: 'watts-the-big-deal',
 	title: 'Watt’s the Big Deal?',
 	summary: 'Turning complex solar production data into an interactive story about sustainability',
-	cover: '/images/watts-cover.webp',
+	cover: '/images/watts-hero.webp',
 	coverAlt: "The Watt's the Big Deal? site: the Bentley Arena header above the "
 		+ 'three solar statistic circles.',
 	coverPosition: 'top',

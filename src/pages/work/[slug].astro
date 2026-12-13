@@ -81,13 +81,22 @@ const quickInfo = [
 			<div
 				class:list={['hero-image', { 'hero-image--filled': study.hero?.src }]}
 				style={[
-					study.hero?.ratio && `aspect-ratio: ${study.hero.ratio};`,
+					// An empty plate keeps the ratio; a filled one takes it from its image.
+					!study.hero?.src && study.hero?.ratio && `aspect-ratio: ${study.hero.ratio};`,
 					study.hero?.maxWidth && `max-width: ${study.hero.maxWidth};`,
 				]
 					.filter(Boolean)
 					.join(' ')}
 			>
-				{study.hero?.src && <img src={study.hero.src} alt={study.hero.alt ?? ''} />}
+				{
+					study.hero?.src && (
+						<img
+							src={study.hero.src}
+							alt={study.hero.alt ?? ''}
+							style={study.hero.ratio ? `aspect-ratio: ${study.hero.ratio};` : undefined}
+						/>
+					)
+				}
 			</div>
 			<figcaption class="small-caps">Plate I · {study.title}</figcaption>
 		</figure>
@@ -274,12 +283,16 @@ const quickInfo = [
 		overflow: hidden;
 	}
 
+	/* A filled plate fits its image exactly inside the mount: nothing trimmed. */
+	.hero-image--filled {
+		aspect-ratio: auto;
+	}
+
 	.hero-image img {
+		display: block;
 		width: 100%;
-		height: 100%;
+		height: auto;
 		object-fit: cover;
-		/* Trim from the top of the arena photo, keeping the stats in frame. */
-		object-position: bottom;
 	}
 
 	.problem-grid {

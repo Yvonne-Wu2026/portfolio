@@ -1,7 +1,6 @@
 ---
 /* The case study index below the study on the homepage: one numbered entry
-   per shelf book, with its summary, credit line and its case study's hero
-   image. */
+   per shelf book, with its summary, credit line and thumbnail. */
 import { caseStudies } from '../data/caseStudies';
 import { shelfBooks } from '../data/library';
 
@@ -42,7 +41,7 @@ const entries = shelfBooks.map((book, i) => ({
 						</p>
 					</div>
 					<a class="entry__cover" href={`/work/${slug}`} tabindex="-1" aria-hidden="true">
-						<img src={study.hero?.src ?? study.cover} alt="" loading="lazy" />
+						<img src={study.cover ?? study.hero?.src} alt="" loading="lazy" />
 					</a>
 				</li>
 			))
