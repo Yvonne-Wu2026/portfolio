@@ -91,9 +91,10 @@ const pawtrainer: CaseStudy = {
 	coverAlt: 'PawTrainer app shown on a phone beside a computer mouse',
 	hero: {
 		src: '/images/pawtrainer-hero.webp',
-		alt: 'Three PawTrainer screens: the welcome screen with a puppy photo, the "Tell us '
-			+ 'about your pup" form, and the training schedule setup, standing on a desk '
-			+ 'among old books, a paw-print mug and an open sketchbook.',
+		alt: 'Three phones showing PawTrainer: the welcome screen with a merle puppy and a Get '
+			+ 'Started button, the "Tell us about your pup" form for Daisy Mae, and the "Set '
+			+ 'your training schedule" step, standing on a wooden desk under ivy by a window, '
+			+ 'beside old books and a sketchbook with a dog drawing.',
 		ratio: '1671 / 941',
 		maxWidth: '1040px',
 	},
@@ -580,8 +581,10 @@ const watts: CaseStudy = {
 	cta: { label: 'Visit page', href: 'https://gas-gutter-90506166.figma.site/' },
 	hero: {
 		src: '/images/watts-hero.webp',
-		alt: "The Watt's the Big Deal? site open on a laptop: the Bentley Arena header and "
-			+ 'three solar statistics, on a desk with old books, a mug and a sketchbook.',
+		alt: "The Watt's the Big Deal? site open on a laptop: the Bentley Arena header, three "
+			+ 'yellow statistic circles (1,400 solar panels, 549K kWh of electricity, $155k in '
+			+ 'annual savings) and the "For watt it\'s worth" panel, on a wooden desk by a '
+			+ 'window beside a sketchbook labelled "Bentley Arena Solar Project".',
 		ratio: '1671 / 941',
 		maxWidth: '1040px',
 	},

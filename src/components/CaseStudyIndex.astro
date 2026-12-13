@@ -1,7 +1,7 @@
 ---
-/* The case study index: one numbered entry per shelf book, with its summary,
-   credit line and cover. Used under the shelf on the Work page and below the
-   study on the homepage. */
+/* The case study index below the study on the homepage: one numbered entry
+   per shelf book, with its summary, credit line and its case study's hero
+   image. */
 import { caseStudies } from '../data/caseStudies';
 import { shelfBooks } from '../data/library';
 
@@ -42,7 +42,7 @@ const entries = shelfBooks.map((book, i) => ({
 						</p>
 					</div>
 					<a class="entry__cover" href={`/work/${slug}`} tabindex="-1" aria-hidden="true">
-						<img src={study.cover} alt="" loading="lazy" />
+						<img src={study.hero?.src ?? study.cover} alt="" loading="lazy" />
 					</a>
 				</li>
 			))
@@ -73,7 +73,7 @@ const entries = shelfBooks.map((book, i) => ({
 
 	.entry {
 		display: grid;
-		grid-template-columns: 56px minmax(0, 1fr) 180px;
+		grid-template-columns: 56px minmax(0, 1fr) minmax(260px, 46%);
 		gap: clamp(16px, 3vw, 40px);
 		align-items: center;
 		padding-block: 28px;
@@ -131,7 +131,8 @@ const entries = shelfBooks.map((book, i) => ({
 	.entry__cover img {
 		display: block;
 		width: 100%;
-		aspect-ratio: 4 / 3;
+		/* The heroes' own proportions, so nothing is cropped. */
+		aspect-ratio: 1671 / 941;
 		object-fit: cover;
 		border: 6px solid var(--color-ivory);
 		box-shadow:
@@ -146,7 +147,7 @@ const entries = shelfBooks.map((book, i) => ({
 
 		.entry__cover {
 			grid-column: 2;
-			max-width: 260px;
+			max-width: 480px;
 		}
 	}
 </style>
