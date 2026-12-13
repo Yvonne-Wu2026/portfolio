@@ -1,0 +1,152 @@
+---
+/* The case study index: one numbered entry per shelf book, with its summary,
+   credit line and cover. Used under the shelf on the Work page and below the
+   study on the homepage. */
+import { caseStudies } from '../data/caseStudies';
+import { shelfBooks } from '../data/library';
+
+interface Props {
+	title: string;
+	/** id for the heading, so the section can be labelled by it. */
+	headingId: string;
+	/** id for the section, e.g. as a scroll target. */
+	id?: string;
+}
+
+const { title, headingId, id } = Astro.props;
+
+const ROMAN = ['I', 'II', 'III', 'IV', 'V', 'VI', 'VII', 'VIII'];
+const entries = shelfBooks.map((book, i) => ({
+	slug: book.slug,
+	numeral: ROMAN[i] ?? String(i + 1),
+	study: caseStudies.find((entry) => entry.slug === book.slug)!,
+}));
+---
+
+<section id={id} class="page index" aria-labelledby={headingId}>
+	<p class="ornament" aria-hidden="true">❦</p>
+	<h2 id={headingId} class="index-title">{title}</h2>
+	<slot name="intro" />
+	<ol class="entries">
+		{
+			entries.map(({ slug, numeral, study }) => (
+				<li class="entry">
+					<span class="entry__num">{numeral}</span>
+					<div class="entry__body">
+						<h3 class="entry__title">
+							<a href={`/work/${slug}`}>{study.title}</a>
+						</h3>
+						<p class="entry__summary">{study.summary}</p>
+						<p class="entry__meta small-caps">
+							{study.meta.type} · {study.meta.client}
+						</p>
+					</div>
+					<a class="entry__cover" href={`/work/${slug}`} tabindex="-1" aria-hidden="true">
+						<img src={study.cover} alt="" loading="lazy" />
+					</a>
+				</li>
+			))
+		}
+	</ol>
+	<slot />
+</section>
+
+<style>
+	.index {
+		max-width: calc(980px + 2 * var(--gutter));
+		padding-block: clamp(96px, 10vw, 140px) clamp(64px, 8vw, 110px);
+	}
+
+	.index-title {
+		margin: 12px 0 36px;
+		text-align: center;
+		font-family: var(--font-display);
+		font-size: var(--fs-h2);
+		font-weight: 600;
+		letter-spacing: 0.2em;
+		font-variant: small-caps;
+	}
+
+	.entries {
+		border-top: var(--rule-strong);
+	}
+
+	.entry {
+		display: grid;
+		grid-template-columns: 56px minmax(0, 1fr) 180px;
+		gap: clamp(16px, 3vw, 40px);
+		align-items: center;
+		padding-block: 28px;
+		border-bottom: var(--rule-faint);
+	}
+
+	.entry__num {
+		font-family: var(--font-display);
+		font-size: 36px;
+		font-style: italic;
+		color: var(--color-brass);
+	}
+
+	.entry__title {
+		font-family: var(--font-display);
+		font-size: var(--fs-h3);
+		font-weight: 600;
+		line-height: 1.15;
+	}
+
+	.entry__title a {
+		background: linear-gradient(var(--color-burgundy), var(--color-burgundy)) 0 100% / 0 1px no-repeat;
+		transition: background-size 500ms var(--ease-page), color 300ms ease;
+	}
+
+	.entry__title a:hover,
+	.entry__title a:focus-visible,
+	.entry:has(.entry__cover:hover) .entry__title a {
+		color: var(--color-burgundy);
+		background-size: 100% 1px;
+	}
+
+	.entry__summary {
+		margin-top: 6px;
+		font-style: italic;
+		color: var(--color-ink-soft);
+	}
+
+	.entry__meta {
+		margin-top: 8px;
+		font-size: 15px;
+		color: var(--color-ink-soft);
+	}
+
+	.entry__cover {
+		display: block;
+		transform: rotate(1.5deg);
+		transition: transform 500ms var(--ease-page);
+	}
+
+	.entry__cover:hover {
+		transform: rotate(0deg) scale(1.03);
+	}
+
+	.entry__cover img {
+		display: block;
+		width: 100%;
+		aspect-ratio: 4 / 3;
+		object-fit: cover;
+		border: 6px solid var(--color-ivory);
+		box-shadow:
+			0 0 0 1px rgba(42, 28, 19, 0.15),
+			0 10px 24px -10px rgba(42, 28, 19, 0.5);
+	}
+
+	@media (max-width: 720px) {
+		.entry {
+			grid-template-columns: 40px minmax(0, 1fr);
+		}
+
+		.entry__cover {
+			grid-column: 2;
+			max-width: 260px;
+		}
+	}
+</style>

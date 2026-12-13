@@ -1,8 +1,10 @@
 /* The study: a full-viewport scene with a quiet header and overlay UI. */
 
+/* The first screen of the homepage; the case study index scrolls up below it. */
 .study {
-	position: fixed;
-	inset: 0;
+	position: relative;
+	height: 100vh;
+	height: 100svh;
 	overflow: hidden;
 	background: var(--color-espresso);
 	color: var(--color-ivory);

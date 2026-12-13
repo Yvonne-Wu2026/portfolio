@@ -4,8 +4,13 @@
 import { chapters } from '../data/library';
 
 const path = Astro.url.pathname.replace(/\/$/, '') || '/';
+// Work is the homepage's case study section, so it's current on any case study.
 const current = (href: string) =>
-	href === '/' ? path === '/' : path === href || path.startsWith(`${href}/`);
+	href === '/#case-studies'
+		? path.startsWith('/work/')
+		: href === '/'
+			? path === '/'
+			: path === href || path.startsWith(`${href}/`);
 ---
 
 <header class="header" id="top">

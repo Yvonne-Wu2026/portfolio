@@ -50,7 +50,7 @@ export interface Chapter {
 
 export const chapters: Chapter[] = [
 	{ number: '01', label: 'Home', href: '/', page: 1 },
-	{ number: '02', label: 'Work', href: '/work', page: 7 },
+	{ number: '02', label: 'Work', href: '/#case-studies', page: 7 },
 	{ number: '03', label: 'About', href: '/about', page: 23 },
 	{ number: '04', label: 'Contact', href: '/contact', page: 31 },
 ];

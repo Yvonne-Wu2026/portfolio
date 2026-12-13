@@ -66,17 +66,6 @@
 	filter: brightness(0.42) saturate(0.85) contrast(1.1) sepia(0.12);
 }
 
-/* The turning leaf is drawn paper, not photo, so it takes the room's light
-   too. On its faces, not the leaf: a filter on a 3D parent flattens it and
-   lets the front show through mirrored mid-turn. */
-[data-grade='evening'] .photo-leaf > * {
-	filter: brightness(0.55) sepia(0.45) saturate(1.2);
-}
-
-[data-preset='golden'] .photo-leaf > * {
-	filter: brightness(0.9) sepia(0.16);
-}
-
 .photo-dusk,
 .photo-lamplight {
 	position: absolute;
@@ -421,54 +410,6 @@
 	font-size: 30px;
 }
 
-.photo-print--opening {
-	justify-content: center;
-	gap: 18px;
-}
-
-.photo-print__chapter {
-	font-family: var(--font-display);
-	font-size: 104px;
-	font-style: italic;
-	font-weight: 600;
-	line-height: 1;
-}
-
-/* The leaf that turns: rotates about the gutter onto the left page. */
-.photo-leaf {
-	position: absolute;
-	inset: 0;
-	transform-origin: left center;
-	transform-style: preserve-3d;
-	animation: leaf-turn 950ms cubic-bezier(0.45, 0, 0.25, 1) forwards;
-}
-
-.photo-leaf__front,
-.photo-leaf__back {
-	position: absolute;
-	inset: 0;
-	backface-visibility: hidden;
-	background:
-		linear-gradient(90deg, rgba(110, 75, 35, 0.28), transparent 18%),
-		#ece0c4;
-}
-
-.photo-leaf__back {
-	transform: rotateY(180deg);
-	background:
-		linear-gradient(270deg, rgba(110, 75, 35, 0.3), transparent 20%),
-		#e9dcbf;
-}
-
-@keyframes leaf-turn {
-	from {
-		transform: rotateY(0deg);
-	}
-	to {
-		transform: rotateY(-180deg);
-	}
-}
-
 /* Hotspots --------------------------------------------------------- */
 
 .photo-hotspot {
@@ -592,7 +533,7 @@
 		radial-gradient(ellipse at 50% 40%, #f6eedb, #e6d6b6 80%);
 	color: var(--color-ink);
 	text-align: center;
-	animation: titlepage-in 800ms 950ms cubic-bezier(0.22, 1, 0.36, 1) both;
+	animation: titlepage-in 450ms 350ms cubic-bezier(0.22, 1, 0.36, 1) both;
 }
 
 @keyframes titlepage-in {
@@ -725,10 +666,6 @@
 		inset 0 1px 0 rgba(240, 225, 190, 0.35);
 }
 
-[data-grade='evening'] .photo-tag__hint {
-	text-shadow: 0 1px 0 rgba(240, 225, 190, 0.35);
-}
-
 .photo-tag__arrow {
 	position: absolute;
 	top: -19px;
@@ -758,59 +695,6 @@
 	letter-spacing: 0.14em;
 	text-transform: uppercase;
 	line-height: 1.2;
-}
-
-/* The hint reads like a line engraved into the brass: italic Garamond,
-   pressed in (light edge below), set off from the title by an engraved
-   hairline and framed by two small diamonds. The diamonds part slightly
-   when the tag is lit, as if pointing outward toward the books. */
-.photo-tag__hint {
-	display: flex;
-	align-items: center;
-	gap: 7px;
-	margin-top: 2px;
-	padding-top: 4px;
-	background:
-		linear-gradient(90deg, transparent, rgba(74, 50, 26, 0.55) 15%, rgba(74, 50, 26, 0.55) 85%, transparent) top / 100% 1px no-repeat,
-		linear-gradient(90deg, transparent, rgba(255, 240, 200, 0.6) 15%, rgba(255, 240, 200, 0.6) 85%, transparent) 0 1px / 100% 1px no-repeat;
-	font-family: var(--font-body);
-	font-size: 13.5px;
-	font-style: italic;
-	font-weight: 500;
-	letter-spacing: 0.02em;
-	line-height: 1.25;
-	color: #33220f;
-	text-shadow: 0 1px 0 rgba(255, 240, 200, 0.55);
-}
-
-.photo-tag__hint::before,
-.photo-tag__hint::after {
-	content: '';
-	width: 4px;
-	height: 4px;
-	background: #5a3d1e;
-	box-shadow: 0 1px 0 rgba(255, 240, 200, 0.55);
-	transform: rotate(45deg);
-	transition: transform 300ms ease;
-}
-
-.photo-tag:hover .photo-tag__hint::before,
-.photo-tag:focus-visible .photo-tag__hint::before,
-.photo-tag.is-lit .photo-tag__hint::before {
-	transform: translateX(-3px) rotate(45deg);
-}
-
-.photo-tag:hover .photo-tag__hint::after,
-.photo-tag:focus-visible .photo-tag__hint::after,
-.photo-tag.is-lit .photo-tag__hint::after {
-	transform: translateX(3px) rotate(45deg);
-}
-
-@media (prefers-reduced-motion: reduce) {
-	.photo-tag__hint::before,
-	.photo-tag__hint::after {
-		transition: none;
-	}
 }
 
 [data-leaving] .photo-tag {

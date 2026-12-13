@@ -22,7 +22,9 @@ const ASPECT = studyPhoto.width / studyPhoto.height;
 const PAGE = { w: 600, h: 820 };
 
 /** Times for each transition before the next page loads, in ms. */
-const TIMING = { pageTurn: 1000, shelf: 1300, book: 1900 };
+const TIMING = { book: 900 };
+/** How long the camera takes to move in on a book being taken down. */
+const BOOK_CAMERA = '0.8s';
 
 /* ---------------------------------------------------------------- */
 /* Geometry                                                          */
@@ -67,16 +69,6 @@ function quadTransform(w: number, h: number, quad: Point[]) {
 
 function boxCenter([l, t, r, b]: Box): Point {
 	return [(l + r) / 2, (t + b) / 2];
-}
-
-function quadBox(...quads: Quad[]): Box {
-	const points = quads.flat();
-	return [
-		Math.min(...points.map((p) => p[0])),
-		Math.min(...points.map((p) => p[1])),
-		Math.max(...points.map((p) => p[0])),
-		Math.max(...points.map((p) => p[1])),
-	];
 }
 
 const clamp = (v: number, lo: number, hi: number) => Math.min(hi, Math.max(lo, v));
@@ -139,10 +131,10 @@ function ContentsMarks() {
 	);
 }
 
-function Contents({ onOpen, inert }: { onOpen?: (chapter: Chapter) => void; inert?: boolean }) {
+function Contents({ onOpen }: { onOpen: (chapter: Chapter) => void }) {
 	const hovered = useStudy((s) => s.hovered);
 	return (
-		<nav className="photo-print photo-print--contents" aria-label={inert ? undefined : 'Contents'} aria-hidden={inert || undefined}>
+		<nav className="photo-print photo-print--contents" aria-label="Contents">
 			<p className="photo-print__heading">Contents</p>
 			<ol>
 				{chapters.map((chapter) => {
@@ -151,15 +143,14 @@ function Contents({ onOpen, inert }: { onOpen?: (chapter: Chapter) => void; iner
 						<li key={chapter.href}>
 							<a
 								href={chapter.href}
-								tabIndex={inert ? -1 : undefined}
-								className={hovered === target && !inert ? 'is-active' : undefined}
+								className={hovered === target ? 'is-active' : undefined}
 								aria-current={chapter.href === '/' ? 'page' : undefined}
 								onPointerEnter={() => setHovered(target)}
 								onPointerLeave={() => setHovered(null)}
 								onFocus={() => setHovered(target)}
 								onBlur={() => setHovered(null)}
 								onClick={(event) => {
-									if (!onOpen || event.metaKey || event.ctrlKey || event.shiftKey) return;
+									if (event.metaKey || event.ctrlKey || event.shiftKey) return;
 									event.preventDefault();
 									onOpen(chapter);
 								}}
@@ -176,16 +167,6 @@ function Contents({ onOpen, inert }: { onOpen?: (chapter: Chapter) => void; iner
 				})}
 			</ol>
 		</nav>
-	);
-}
-
-function ChapterOpening({ chapter }: { chapter: Chapter }) {
-	return (
-		<div className="photo-print photo-print--opening" aria-hidden="true">
-			<p className="photo-print__kicker">Chapter {chapter.number}</p>
-			<p className="photo-print__chapter">{chapter.label}</p>
-			<p className="photo-print__fleuron">❦</p>
-		</div>
 	);
 }
 
@@ -275,17 +256,17 @@ function PhotoHint({ stage, at, hint, children }: { stage: Stage; at: Point; hin
 /**
  * A brass museum tag on the shelf under the case studies: always there, so
  * it's clear the two books are the way into the work. Brightens while either
- * book is under the hand. Clicking it goes to the shelf (Work) page.
+ * book is under the hand. Clicking it scrolls down to the case study index.
  */
 function ShelfTag({ stage, at, onActivate }: { stage: Stage; at: Point; onActivate: () => void }) {
 	const lit = useStudy((s) => s.hovered?.startsWith('book:') ?? false);
 	const [x, y] = px(stage, at);
 	return (
 		<a
-			href="/work"
+			href="/#case-studies"
 			className={`photo-tag${lit ? ' is-lit' : ''}`}
 			style={{ left: x, top: y }}
-			aria-label="Case studies: visit the shelf"
+			aria-label="Case studies: see them all below"
 			onClick={(event) => {
 				if (event.metaKey || event.ctrlKey || event.shiftKey || event.button !== 0) return;
 				event.preventDefault();
@@ -294,7 +275,6 @@ function ShelfTag({ stage, at, onActivate }: { stage: Stage; at: Point; onActiva
 		>
 			<span className="photo-tag__arrow" aria-hidden="true">↑</span>
 			<span className="photo-tag__title">Case Studies</span>
-			<span className="photo-tag__hint">Click here to visit the shelf</span>
 		</a>
 	);
 }
@@ -317,7 +297,7 @@ function Calibrator({ stage }: { stage: Stage }) {
 				console.log('study point', text);
 			}}
 		>
-			{[studyPhoto.lamp, studyPhoto.shelf, ...Object.values(studyPhoto.books)].map((box, i) => (
+			{[studyPhoto.lamp, ...Object.values(studyPhoto.books)].map((box, i) => (
 				<span key={i} className="photo-calibrate__box" style={boxStyle(stage, box)} />
 			))}
 			<p className="photo-calibrate__read">{last}</p>
@@ -330,8 +310,6 @@ function Calibrator({ stage }: { stage: Stage }) {
 /* ---------------------------------------------------------------- */
 
 type Leaving =
-	| { kind: 'chapter'; chapter: Chapter }
-	| { kind: 'shelf' }
 	| { kind: 'book'; slug: string }
 	| null;
 
@@ -347,6 +325,8 @@ export default function PhotoStudy() {
 	const reducedMotion = useStudy((s) => s.reducedMotion);
 	const calibrate = useMemo(() => new URLSearchParams(window.location.search).has('calibrate'), []);
 	const [message, setMessage] = useState('');
+	/** Where the current departure is headed, so a second click can skip the animation. */
+	const leavingFor = useRef<string | null>(null);
 
 	useLayoutEffect(() => {
 		const el = viewport.current;
@@ -374,13 +354,7 @@ export default function PhotoStudy() {
 
 	// Where the camera moves in for each departure.
 	const zoomBox: Box | null =
-		leaving?.kind === 'book'
-			? studyPhoto.books[leaving.slug]
-			: leaving?.kind === 'shelf'
-				? studyPhoto.shelf
-				: leaving?.kind === 'chapter'
-					? quadBox(studyPhoto.pages.left, studyPhoto.pages.right)
-					: null;
+		leaving?.kind === 'book' ? studyPhoto.books[leaving.slug] : null;
 
 	const camera = useMemo(() => {
 		if (!zoomBox) return 'translate(0px, 0px) scale(1)';
@@ -415,11 +389,28 @@ export default function PhotoStudy() {
 		};
 	}, [reducedMotion]);
 
+	// In a hurry: any click or key during a departure goes straight there.
+	useEffect(() => {
+		if (!leaving) return;
+		const skip = () => leavingFor.current && window.location.assign(leavingFor.current);
+		// Wait a beat so the click that started the departure doesn't count.
+		const armed = window.setTimeout(() => {
+			window.addEventListener('pointerdown', skip);
+			window.addEventListener('keydown', skip);
+		}, 150);
+		return () => {
+			window.clearTimeout(armed);
+			window.removeEventListener('pointerdown', skip);
+			window.removeEventListener('keydown', skip);
+		};
+	}, [leaving]);
+
 	// Back/forward from the bfcache: put the study back as it was.
 	useEffect(() => {
 		const onShow = (event: PageTransitionEvent) => {
 			if (event.persisted) {
 				setLeaving(null);
+				leavingFor.current = null;
 				setView('desk');
 				setState({ hovered: null, controlsOpen: false });
 			}
@@ -441,6 +432,7 @@ export default function PhotoStudy() {
 				return;
 			}
 			setLeaving(next);
+			leavingFor.current = href;
 			window.setTimeout(() => window.location.assign(href), ms);
 		},
 		[leaving, reducedMotion],
@@ -452,19 +444,27 @@ export default function PhotoStudy() {
 			setView('desk');
 			return;
 		}
-		if (chapter.href === '/work') {
-			setMessage('Turning to the shelf…');
-			depart({ kind: 'shelf' }, chapter.href, TIMING.shelf);
+		if (chapter.href === '/#case-studies') {
+			showWork();
 			return;
 		}
-		setMessage(`Turning to ${chapter.label}…`);
-		depart({ kind: 'chapter', chapter }, chapter.href, TIMING.pageTurn);
+		// About and Contact: straight there; the page turn between documents
+		// (see global.css) is the only animation.
+		window.location.assign(chapter.href);
 	};
 
 	const openBook = (slug: string) => {
 		const book = shelfBooks.find((b) => b.slug === slug)!;
+		dismissHint('book');
 		setMessage(`Opening ${book.title}…`);
 		depart({ kind: 'book', slug }, `/work/${slug}`, TIMING.book);
+	};
+
+	/** Work is the case study index below the study: scroll down to it. */
+	const showWork = () => {
+		setState({ controlsOpen: false, hovered: null });
+		document.getElementById('case-studies')?.scrollIntoView({ behavior: reducedMotion ? 'auto' : 'smooth' });
+		history.replaceState(null, '', '#case-studies');
 	};
 
 	// Presets without their own photo are graded from the golden-hour one.
@@ -477,7 +477,6 @@ export default function PhotoStudy() {
 		if (ready) setState({ ready: true });
 	}, [ready]);
 
-	const turning = leaving?.kind === 'chapter' ? leaving.chapter : null;
 	const opening = leaving?.kind === 'book' ? shelfBooks.find((b) => b.slug === leaving.slug) : null;
 
 	return (
@@ -506,7 +505,7 @@ export default function PhotoStudy() {
 			<main className="study-stage">
 				<h1 className="sr-only">The study of Yvonne Wu, UX and UI designer</h1>
 				<div ref={viewport} className="photo-viewport">
-					<div className="photo-camera" style={{ transform: camera, transitionDuration: leaving?.kind === 'book' ? '1.1s' : undefined }}>
+					<div className="photo-camera" style={{ transform: camera, transitionDuration: leaving?.kind === 'book' ? BOOK_CAMERA : undefined }}>
 						<div ref={parallax} className="photo-parallax">
 							<div
 								className="photo-stage"
@@ -546,23 +545,9 @@ export default function PhotoStudy() {
 										<ProjectedPage stage={stage} quad={studyPhoto.pages.left}>
 											<Frontispiece />
 										</ProjectedPage>
-										<ProjectedPage stage={stage} quad={studyPhoto.pages.right} className={turning ? 'is-turning' : ''}>
-											{turning ? (
-												<ChapterOpening chapter={turning} />
-											) : (
-												<>
-													<Contents onOpen={openChapter} />
-													<ContentsMarks />
-												</>
-											)}
-											{turning && (
-												<div className="photo-leaf" aria-hidden="true">
-													<div className="photo-leaf__front">
-														<Contents inert />
-													</div>
-													<div className="photo-leaf__back" />
-												</div>
-											)}
+										<ProjectedPage stage={stage} quad={studyPhoto.pages.right}>
+											<Contents onOpen={openChapter} />
+											<ContentsMarks />
 										</ProjectedPage>
 
 										{shelfBooks.map((book) => (
@@ -593,14 +578,7 @@ export default function PhotoStudy() {
 										<PhotoHint stage={stage} hint="book" at={[50, 64]}>
 											Explore the study — the book is your guide
 										</PhotoHint>
-										<ShelfTag
-											stage={stage}
-											at={studyPhoto.shelfTag}
-											onActivate={() => {
-												setMessage('Turning to the shelf…');
-												depart({ kind: 'shelf' }, '/work', TIMING.shelf);
-											}}
-										/>
+										<ShelfTag stage={stage} at={studyPhoto.shelfTag} onActivate={showWork} />
 										<PhotoHint stage={stage} hint="lamp" at={[26.5, 45]}>
 											Adjust the lighting
 										</PhotoHint>

@@ -1,6 +1,8 @@
 ---
 import Layout from '../layouts/Layout.astro';
 import PhotoStudy from '../components/study/PhotoStudy';
+import CaseStudyIndex from '../components/CaseStudyIndex.astro';
+import Footer from '../components/Footer.astro';
 import { chapters, shelfBooks } from '../data/library';
 ---
 
@@ -9,14 +11,27 @@ import { chapters, shelfBooks } from '../data/library';
 	description="Step into Yvonne Wu's study: a UX and UI design portfolio. Open the book to navigate, take a case study from the shelf, and adjust the lamp."
 	bodyClass="study-body"
 >
-	<!-- The study sizes itself to the window, so it renders client-side. Until
-	     it mounts, the same loading card the island shows stands in for it. -->
-	<PhotoStudy client:only="react">
-		<div slot="fallback" class="study-fallback" role="status">
-			<span class="study-fallback__flame"></span>
-			<p>Lighting the lamp…</p>
-		</div>
-	</PhotoStudy>
+	<!-- The study fills the first screen. It sizes itself to the window, so it
+	     renders client-side; until it mounts, the same loading card the
+	     island shows stands in for it. -->
+	<div class="home-study">
+		<PhotoStudy client:only="react">
+			<div slot="fallback" class="study-fallback" role="status">
+				<span class="study-fallback__flame"></span>
+				<p>Lighting the lamp…</p>
+			</div>
+		</PhotoStudy>
+		<!-- For visitors in a hurry: the case studies are also just below. -->
+		<a class="scroll-cue" href="#case-studies">
+			Case studies below
+		</a>
+	</div>
+
+	<div class="paper">
+		<CaseStudyIndex id="case-studies" title="From the Shelf" headingId="shelf-index-heading">
+		</CaseStudyIndex>
+	</div>
+	<Footer />
 
 	<noscript>
 		<nav class="noscript-nav" aria-label="Primary">
@@ -32,14 +47,17 @@ import { chapters, shelfBooks } from '../data/library';
 <style is:global>
 	.study-body {
 		background: #1f140d;
-		overflow: hidden;
 	}
 </style>
 
 <style>
+	.home-study {
+		position: relative;
+	}
+
 	.study-fallback {
-		position: fixed;
-		inset: 0;
+		height: 100vh;
+		height: 100svh;
 		display: grid;
 		place-content: center;
 		justify-items: center;
@@ -59,6 +77,71 @@ import { chapters, shelfBooks } from '../data/library';
 		border-radius: 50% 50% 45% 45% / 65% 65% 35% 35%;
 		background: radial-gradient(circle at 50% 70%, #fff3d0, var(--color-amber) 60%, transparent 75%);
 		box-shadow: 0 0 30px 10px rgba(217, 162, 76, 0.35);
+	}
+
+	/* Bottom centre of the study: a brass plaque, like the tag on the shelf. */
+	.scroll-cue {
+		position: absolute;
+		left: 50%;
+		bottom: max(18px, env(safe-area-inset-bottom));
+		z-index: 30;
+		display: flex;
+		align-items: center;
+		gap: 10px;
+		padding: 8px 22px 9px;
+		border: 1px solid #8a6a3c;
+		border-radius: 2px;
+		background:
+			radial-gradient(ellipse at 50% 0%, rgba(255, 246, 214, 0.5), transparent 65%),
+			linear-gradient(#e8cf94, #c9a663 50%, #a8854c);
+		box-shadow:
+			0 3px 10px rgba(0, 0, 0, 0.55),
+			inset 0 1px 0 rgba(255, 245, 215, 0.6),
+			inset 0 0 0 2px rgba(255, 236, 190, 0.25);
+		color: #2a1c13;
+		/* Set like the chapter names in the book's contents. */
+		font-family: var(--font-display);
+		font-size: 19px;
+		font-weight: 600;
+		line-height: 1.1;
+		text-shadow: 0 1px 0 rgba(255, 240, 200, 0.55);
+		white-space: nowrap;
+		transform: translateX(-50%);
+		transition:
+			filter 400ms ease,
+			box-shadow 400ms ease;
+	}
+
+	/* A small four-point star at either end, as on the case study plaques. */
+	.scroll-cue::before,
+	.scroll-cue::after {
+		content: '✦';
+		font-size: 9px;
+		font-style: normal;
+		color: #4a3424;
+	}
+
+	.scroll-cue:hover,
+	.scroll-cue:focus-visible {
+		filter: brightness(1.12);
+		box-shadow:
+			0 3px 10px rgba(0, 0, 0, 0.55),
+			0 0 18px rgba(255, 200, 120, 0.55),
+			inset 0 1px 0 rgba(255, 245, 215, 0.6),
+			inset 0 0 0 2px rgba(255, 236, 190, 0.25);
+	}
+
+	.scroll-cue:focus-visible {
+		outline: 2px solid #f0c070;
+		outline-offset: 3px;
+	}
+
+	/* Phones: the "Look at the shelf" button takes the bottom right, so the cue moves left. */
+	@media (max-width: 640px) {
+		.scroll-cue {
+			left: 16px;
+			transform: none;
+		}
 	}
 
 	.noscript-nav {

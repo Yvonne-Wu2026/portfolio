@@ -43,10 +43,10 @@ export const studyPhoto = {
 		] as Quad,
 	},
 
-	/** Spines of the case study books on the shelf, by slug. */
+	/** Spines of the case study books on the shelf, by slug (the two ornate volumes from the Work page's shelf photo). */
 	books: {
-		pawtrainer: [83.54, 43.9, 85.14, 60.0],
-		'watts-the-big-deal': [85.14, 43.9, 87.06, 60.0],
+		pawtrainer: [81.87, 43.6, 84.4, 60.0],
+		'watts-the-big-deal': [84.4, 44.3, 86.88, 60.0],
 	} as Record<string, Box>,
 
 	lamp: [19.2, 46.8, 33.5, 91.9] as Box,
@@ -57,10 +57,7 @@ export const studyPhoto = {
 	window: [40, 0, 60, 65] as Box,
 
 	/** Where the brass label hangs: the shelf board's front edge, under the case studies. */
-	shelfTag: [85.3, 61.6] as Point,
-
-	/** The bookcase as a whole, for the Work zoom. */
-	shelf: [74, 10, 100, 84] as Box,
+	shelfTag: [84.38, 61.6] as Point,
 
 	/** What to keep in view when the screen is narrower than the photo. */
 	focus: {
